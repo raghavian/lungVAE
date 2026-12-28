@@ -70,7 +70,7 @@ def loadDCM(f, no_preprocess=False,dicom=False):
 
 def saveMask(f,img,h,w,hLoc,wLoc,imH,imgW,no_post=False):
 	
-	img = img.data.numpy()
+	img = img.detach().cpu().numpy()
 	imgIp = img.copy()
 	
 	if w == p:
@@ -149,7 +149,7 @@ for fIdx in range(len(files)):
 													dicom=args.dicom)
 		img = img.to(device)
 		_,mask = net(img)
-		mask = torch.sigmoid(mask*roi)
+		mask = torch.sigmoid(mask * roi.to(mask.device))
 		f = save_dir+fName.replace('.'+filetype,'_mask.png')
 
 		saveMask(f,mask.squeeze(),h,w,hLoc,wLoc,imH,imW,args.no_post)
